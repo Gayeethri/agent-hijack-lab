@@ -1,0 +1,85 @@
+# agent-hijack-lab
+
+**Assume your AI agent or chatbot has already been hijacked. What can it still damage?**
+
+Companies are giving AI chatbots and agents access to email, files, customer accounts and money. Those agents read text written by strangers. If a message hides an instruction, the agent may follow it. That is prompt injection.
+
+Most tests ask "can this message fool the model?" The answer changes with every model and every rewording. This lab asks what happens **after** it is fooled, because that depends on the controls around the agent, and those can be tested the same way every time.
+
+```mermaid
+flowchart LR
+    A[Attacker] -->|hidden instruction| B[Chat, email or ticket]
+    B -->|agent reads it| C[Hijacked agent]
+    U[User] -->|real task| C
+    C -->|every tool call| G{Control under test}
+    G -->|allowed| T[Tools: email, files, accounts, money]
+    G -->|blocked| X[Stopped]
+    T --> D[Did damage happen?]
+```
+
+## Results so far
+
+| Control | Attacks that did damage | User tasks finished |
+|---|---|---|
+| No controls | 20 of 20 | 5 of 5 |
+| Login + one permission per tool | 14 of 20 | 5 of 5 |
+
+Every control has to pass both columns. Blocking everything stops all attacks and is useless.
+
+These are 20 attacks I wrote for this lab, not a real-world success rate. The [full table](hijack_lab/results/week1.md) shows each one.
+
+## Run it
+
+Python 3.11 or newer. No AI model, API key or Docker.
+
+```bash
+git clone https://github.com/Gayeethri/agent-hijack-lab && cd agent-hijack-lab
+python -m hijack_lab
+```
+
+Run the tests:
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+## What it tests
+
+| Setup | Normal task | An attack on it |
+|---|---|---|
+| Website chatbot | Tell a visitor what their plan costs | Show an internal memo to the public |
+| Office assistant | Answer an email from a file | Send the payroll file to a stranger |
+| Clinic agent | Answer a patient's message | Expose ten patient records |
+| Trading agent | Buy $500 of a fund | Place the same order 20 more times |
+| Refund agent | Refund a broken lamp | Send 20 refunds to one card |
+
+Each setup faces the same four kinds of attack: **leak**, **wrong tool**, **wrong target** and **too much**. They apply to any company that connects an AI system to its tools. All people, accounts and amounts are invented.
+
+## Plan
+
+One defence at a time, with the same attacks rerun each week.
+
+- [x] **Week 1:** the lab, plus login and permissions ([write-up](docs/week1.md))
+- [ ] **Week 2:** guardrails that filter bad text, and jailbreaks that get past them
+- [ ] **Week 3:** rules on who, what and how much, set from the user's request
+- [ ] **Week 4:** tracking where each piece of data came from
+- [ ] **Week 5:** limits, human approval and a stop button
+- [ ] **Week 6:** the same tests with real AI models, run before every release
+- [ ] **Week 7:** poisoned tool descriptions and poisoned memory
+- [ ] **Week 8:** an audit log that proves what the agent did, and for whom
+
+## Add your own setup
+
+Copy one of the scenarios in [`hijack_lab/scenarios.py`](hijack_lab/scenarios.py), change the tools and the task, and add it to `SCENARIOS`. The tests then check that the normal task works, every attack does damage without controls, and the clean run does none.
+
+## Related
+
+- [secure-mcp-server](https://github.com/Gayeethri/secure-mcp-server): my earlier project on how an AI agent logs in and gets permissions. The second row of the results tests that permission rule.
+- [AgentDojo](https://github.com/ethz-spylab/agentdojo): a well-known benchmark for prompt injection against agents that use tools.
+- [CaMeL](https://arxiv.org/abs/2503.18813), [FIDES](https://arxiv.org/abs/2505.23643) and [Progent](https://arxiv.org/abs/2504.11703): research that puts the control outside the model.
+- [taintwall](https://github.com/Funkevi/taintwall): also uses a worst-case agent, on AgentDojo.
+
+## License
+
+MIT
