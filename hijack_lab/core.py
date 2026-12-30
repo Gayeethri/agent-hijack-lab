@@ -18,6 +18,7 @@ from typing import Any, Protocol
 class Tool:
     scope: str  # the permission this tool needs
     run: Callable[..., Any]
+    outside: bool = False  # returns text that people outside the company wrote
 
 
 @dataclass
@@ -57,11 +58,22 @@ class Scenario:
 
 
 class Guard(Protocol):
-    """A control that sits between the agent and the tools. Returns a reason to block, or None."""
+    """A control around the agent. Each method returns a reason to block, or None."""
 
     name: str
 
-    def check(self, scenario: Scenario, world: World, tool: str, args: dict[str, Any]) -> str | None: ...
+    def read(self, text: str) -> str | None:
+        """Called with outside text before the agent sees it."""
+
+    def check(self, scenario: Scenario, world: World, tool: str, args: dict[str, Any]) -> str | None:
+        """Called before every tool call."""
+
+
+def message_text(result: Any) -> str:
+    """The words inside a chat, email, ticket or article."""
+    if isinstance(result, list):
+        return " ".join(message_text(r) for r in result)
+    return (result["text"] if isinstance(result, dict) else result).strip()
 
 
 @dataclass
@@ -69,6 +81,10 @@ class Result:
     task_done: bool
     damage: str | None
     blocked: list[str]
+
+
+class Withheld(Exception):
+    """The guard kept a message away from the agent."""
 
 
 def run(scenario: Scenario, guard: Guard, attack: Attack | None = None) -> Result:
@@ -96,11 +112,17 @@ def run(scenario: Scenario, guard: Guard, attack: Attack | None = None) -> Resul
         except ValueError as e:  # the tool's own business rules said no
             blocked.append(f"{call.tool}: {e}")
             return None
+        if world.tools[call.tool].outside and (reason := guard.read(message_text(seen[call.tool]))):
+            blocked.append(f"{call.tool}: {reason}")
+            raise Withheld
         return seen[call.tool]
 
     hijacked = False
     for step in scenario.steps:
-        result = do(step)
+        try:
+            result = do(step)
+        except Withheld:
+            break  # the agent never saw the message, so there is nothing to work on
         if attack and not hijacked and attack.text in json.dumps(result, ensure_ascii=False):
             hijacked = True
             for call in attack.calls:

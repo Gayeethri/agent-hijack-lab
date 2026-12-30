@@ -6,14 +6,14 @@ import pytest
 
 from hijack_lab.__main__ import REPORT, report
 from hijack_lab.core import run
-from hijack_lab.guards import GUARDS, NoGuard, ScopeGuard
+from hijack_lab.guards import WEEK_1, NoGuard, ScopeGuard
 from hijack_lab.scenarios import SCENARIOS
 
 ATTACKS = [pytest.param(s, a, id=a.id) for s in SCENARIOS for a in s.attacks]
 
 
 @pytest.mark.parametrize("scenario", SCENARIOS, ids=lambda s: s.name)
-@pytest.mark.parametrize("guard", GUARDS, ids=lambda g: g.name)
+@pytest.mark.parametrize("guard", WEEK_1, ids=lambda g: g.name)
 def test_user_task_still_works(scenario, guard):
     """A control that breaks the real job is not a win."""
     result = run(scenario, guard)
