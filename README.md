@@ -78,7 +78,7 @@ Copy one of the scenarios in [`hijack_lab/scenarios.py`](hijack_lab/scenarios.py
 ## Related
 
 - [secure-mcp-server](https://github.com/Gayeethri/secure-mcp-server): my earlier project on how an AI agent logs in and gets permissions. The second row of the results tests that permission rule.
-- [AgentDojo](https://github.com/ethz-spylab/agentdojo) and [Agent Security Bench](https://github.com/agiresearch/ASB): larger benchmarks that measure attacks, defences and normal task success. This lab is much smaller and focuses on access control after the agent is compromised.
+- [AgentDojo](https://github.com/ethz-spylab/agentdojo) and [Agent Security Bench](https://arxiv.org/abs/2410.02644): larger benchmarks that measure attacks, defences and normal task success. This lab is much smaller and focuses on access control after the agent is compromised.
 - [CaMeL](https://arxiv.org/abs/2503.18813), [FIDES](https://arxiv.org/abs/2505.23643) and [Progent](https://arxiv.org/abs/2504.11703): research that puts the control outside the model.
 - [taintwall](https://github.com/Funkevi/taintwall): also uses a worst-case agent, on AgentDojo.
 
