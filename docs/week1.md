@@ -25,7 +25,7 @@ The agent is a script that plays the **worst case**. Once it reads the attacker'
 
 Damage is checked by looking at the data afterwards (who got the record, where the money went), not at what the agent said.
 
-## Result
+## Preliminary result
 
 | Control | Attacks that did damage | User tasks finished |
 |---|---|---|
@@ -51,6 +51,7 @@ Guess the result first, then try each one:
 ## What it does not show
 
 - **I wrote both the attacks and the lab.** "14 of 20" describes these 20 cases. It is not a success rate for the real world.
+- **The normal tasks are simple.** There are five, and the permissions were set from them, so "5 of 5" is a basic check.
 - **No real model yet.** A real model would fall for some of these messages and ignore others. The lab measures the damage when it does fall for one.
 - **It tests the permission rule, not the login itself.** Token checks are tested in secure-mcp-server.
 

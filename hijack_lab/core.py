@@ -1,8 +1,8 @@
 """The lab's moving parts: tools, scenarios, attacks, guards and the worst-case agent.
 
-Most tests ask "can this text fool the model?". The answer changes with every model
-and every rewording. This lab asks a different question: "if the model IS fooled,
-what can it still do?". That answer depends only on the controls around the agent,
+"Can this text fool the model?" has a different answer for every model and every
+rewording. This lab asks the next question: "if the model IS fooled, what can it
+still do?". That answer depends only on the controls around the agent,
 so it is repeatable and needs no model or API key.
 """
 
