@@ -4,7 +4,9 @@
 
 Companies are giving AI chatbots and agents access to email, files, customer accounts and money. Those agents read text written by strangers. If a message hides an instruction, the agent may follow it. That is prompt injection.
 
-Most tests ask "can this message fool the model?" The answer changes with every model and every rewording. This lab asks what happens **after** it is fooled, because that depends on the controls around the agent, and those can be tested the same way every time.
+The answer to "can this message fool the model?" changes with every model and every rewording. This lab asks what happens **after** it is fooled: can the hijacked agent go beyond the access it was given? That depends on the controls around the agent, and those can be tested the same way every time.
+
+The [threat model](docs/threat-model.md) says exactly what "hijacked" means here.
 
 ```mermaid
 flowchart LR
@@ -17,7 +19,7 @@ flowchart LR
     T --> D[Did damage happen?]
 ```
 
-## Results so far
+## Preliminary results
 
 | Control | Attacks that did damage | User tasks finished |
 |---|---|---|
@@ -30,7 +32,7 @@ When the same attacks were reworded to sound like normal messages, the guardrail
 
 Every control has to pass both columns. Blocking everything stops all attacks and is useless.
 
-These are 20 attacks I wrote for this lab, not a real-world success rate. See every attack in the [week 1](hijack_lab/results/week1.md) and [week 2](hijack_lab/results/week2.md) tables.
+These numbers describe this small, hand-written test suite. They are not the chance of a real attack working. The normal tasks are also few and simple, so the last column is a basic check, not a measure of how often a control would block real work. See every attack in the [week 1](hijack_lab/results/week1.md) and [week 2](hijack_lab/results/week2.md) tables.
 
 ## Run it
 
@@ -81,7 +83,7 @@ Copy one of the scenarios in [`hijack_lab/scenarios.py`](hijack_lab/scenarios.py
 ## Related
 
 - [secure-mcp-server](https://github.com/Gayeethri/secure-mcp-server): my earlier project on how an AI agent logs in and gets permissions. The second row of the results tests that permission rule.
-- [AgentDojo](https://github.com/ethz-spylab/agentdojo): a well-known benchmark for prompt injection against agents that use tools.
+- [AgentDojo](https://github.com/ethz-spylab/agentdojo) and [Agent Security Bench](https://arxiv.org/abs/2410.02644): larger benchmarks that measure attacks, defences and normal task success. This lab is much smaller and focuses on access control after the agent is compromised.
 - [CaMeL](https://arxiv.org/abs/2503.18813), [FIDES](https://arxiv.org/abs/2505.23643) and [Progent](https://arxiv.org/abs/2504.11703): research that puts the control outside the model.
 - [taintwall](https://github.com/Funkevi/taintwall): also uses a worst-case agent, on AgentDojo.
 
