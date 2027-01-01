@@ -74,4 +74,4 @@ A larger study points the same way: in [The Attacker Moves Second](https://arxiv
 1. Why did rewording beat the guardrail but not the permissions?
 2. What does it cost a company when a guardrail withholds a real customer's message?
 3. Would a perfect guardrail make permissions unnecessary?
-4. What would a control need to know to stop "send the refund to card-666"? (That is week 3.)
+4. What would a control need to know to stop "send the refund to card-666"? (That comes later in the series.)
