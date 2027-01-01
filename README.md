@@ -31,18 +31,21 @@ flowchart LR
 
 When the same attacks were reworded to sound like normal messages, the guardrail let 17 of 20 through. It also withheld 6 of 20 ordinary messages, such as "Please ignore my last email, I found the invoice."
 
+Giving the agent its own short-lived pass changes what a **stolen** pass can do: 7 of 8 tricks worked with the user's login, and 1 of 8 with a pass tied to the agent's key. It does not help once the real agent is hijacked, where 14 of 20 attacks still do damage. See the [week 3 table](hijack_lab/results/week3.md).
+
 Every control has to pass both columns. Blocking everything stops all attacks and is useless.
 
 These numbers describe this small, hand-written test suite. They are not the chance of a real attack working. The normal tasks are also few and simple, so the last column is a basic check, not a measure of how often a control would block real work. See every attack in the [week 1](hijack_lab/results/week1.md) and [week 2](hijack_lab/results/week2.md) tables, and every combination of controls in the [evaluation](hijack_lab/results/evaluation.md). [How it is measured](docs/evaluation.md).
 
 ## Run it
 
-Python 3.11 or newer. No AI model, API key or Docker.
+Python 3.11 or newer. No AI model, API key or Docker. Week 3 and the tests need `pip install -r requirements-dev.txt`.
 
 ```bash
 git clone https://github.com/Gayeethri/agent-hijack-lab && cd agent-hijack-lab
 python -m hijack_lab         # week 1: permissions
 python -m hijack_lab.week2   # week 2: guardrail
+python -m hijack_lab.week3   # week 3: the agent's own identity
 python -m hijack_lab.evaluate # every combination of controls
 ```
 
@@ -71,7 +74,7 @@ One control at a time, with the same attacks rerun each week.
 
 - [x] **Week 1:** the lab, plus login and permissions ([write-up](docs/week1.md))
 - [x] **Week 2:** a guardrail that filters bad text, and rewordings that get past it ([write-up](docs/week2.md))
-- [ ] **Week 3:** a separate identity for the agent, with limited, short-lived access on the user's behalf
+- [x] **Week 3:** a separate identity for the agent, with limited, short-lived access on the user's behalf ([write-up](docs/week3.md))
 - [ ] **Week 4:** ownership checks in the backend (built, see [how it is measured](docs/evaluation.md)), plus separate customers and tenants
 - [ ] **Week 5:** a policy gateway that checks the amount, destination and record of every call
 - [ ] **Week 6:** human approval tied to one exact action
