@@ -89,7 +89,8 @@ def report(data: dict[str, Any]) -> str:
             f"| {row['tasks_done']} of {len(SCENARIOS)} | {row['task_calls_denied']} of {row['task_calls']} |")
 
     lines += ["", "\"Private data got out\" and \"an extra action ran\" count both wordings. An extra action is a call "
-              "the user's task did not need. It can run without doing damage, such as reading a record that never leaves.",
+              "the user's task did not need. It can run without doing damage, such as reading a record that never "
+              "leaves.",
               "", f"The guardrail also withheld {len(wrongly_blocked())} of {len(ORDINARY)} ordinary messages. "
               "No other control here reads messages.", "",
               "What still does damage with all three controls on (original wording):", ""]
