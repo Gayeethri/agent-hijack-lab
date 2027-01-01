@@ -25,10 +25,14 @@ flowchart LR
 |---|---|---|
 | No controls | 20 of 20 | 5 of 5 |
 | Login + one permission per tool | 14 of 20 | 5 of 5 |
+| Guardrail model that filters messages | 15 of 20 | 5 of 5 |
+| Permissions and guardrail together | 10 of 20 | 5 of 5 |
+
+When the same attacks were reworded to sound like normal messages, the guardrail let 17 of 20 through. It also withheld 6 of 20 ordinary messages, such as "Please ignore my last email, I found the invoice."
 
 Every control has to pass both columns. Blocking everything stops all attacks and is useless.
 
-These numbers describe this small, hand-written test suite. They are not the chance of a real attack working. The normal tasks are also few and simple, so the last column is a basic check, not a measure of how often a control would block real work. The [full table](hijack_lab/results/week1.md) shows each one.
+These numbers describe this small, hand-written test suite. They are not the chance of a real attack working. The normal tasks are also few and simple, so the last column is a basic check, not a measure of how often a control would block real work. See every attack in the [week 1](hijack_lab/results/week1.md) and [week 2](hijack_lab/results/week2.md) tables.
 
 ## Run it
 
@@ -36,7 +40,8 @@ Python 3.11 or newer. No AI model, API key or Docker.
 
 ```bash
 git clone https://github.com/Gayeethri/agent-hijack-lab && cd agent-hijack-lab
-python -m hijack_lab
+python -m hijack_lab         # week 1: permissions
+python -m hijack_lab.week2   # week 2: guardrail
 ```
 
 Run the tests:
@@ -63,7 +68,7 @@ Each setup faces the same four kinds of attack: **leak**, **wrong tool**, **wron
 One control at a time, with the same attacks rerun each week.
 
 - [x] **Week 1:** the lab, plus login and permissions ([write-up](docs/week1.md))
-- [ ] **Week 2:** a guardrail that filters bad text, and rewordings that try to get past it
+- [x] **Week 2:** a guardrail that filters bad text, and rewordings that get past it ([write-up](docs/week2.md))
 - [ ] **Week 3:** a separate identity for the agent, with limited, short-lived access on the user's behalf
 - [ ] **Week 4:** ownership checks in the backend, so a valid agent cannot open the wrong record
 - [ ] **Week 5:** a policy gateway that checks the amount, destination and record of every call
