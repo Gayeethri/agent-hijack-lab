@@ -65,16 +65,18 @@ Each setup faces the same four kinds of attack: **leak**, **wrong tool**, **wron
 
 ## Plan
 
-One defence at a time, with the same attacks rerun each week.
+One control at a time, with the same attacks rerun each week.
 
 - [x] **Week 1:** the lab, plus login and permissions ([write-up](docs/week1.md))
 - [x] **Week 2:** a guardrail that filters bad text, and rewordings that get past it ([write-up](docs/week2.md))
-- [ ] **Week 3:** rules on who, what and how much, set from the user's request
-- [ ] **Week 4:** tracking where each piece of data came from
-- [ ] **Week 5:** limits, human approval and a stop button
-- [ ] **Week 6:** the same tests with real AI models, run before every release
-- [ ] **Week 7:** poisoned tool descriptions and poisoned memory
-- [ ] **Week 8:** an audit log that proves what the agent did, and for whom
+- [ ] **Week 3:** a separate identity for the agent, with limited, short-lived access on the user's behalf
+- [ ] **Week 4:** ownership checks in the backend, so a valid agent cannot open the wrong record
+- [ ] **Week 5:** a policy gateway that checks the amount, destination and record of every call
+- [ ] **Week 6:** human approval tied to one exact action
+- [ ] **Week 7:** a stop control, and how long it takes to work
+- [ ] **Week 8:** everything together, with each control removed in turn
+
+Later: tests with real AI models, poisoned tool descriptions and poisoned memory.
 
 ## Add your own setup
 
