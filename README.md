@@ -72,7 +72,7 @@ One control at a time, with the same attacks rerun each week.
 - [x] **Week 1:** the lab, plus login and permissions ([write-up](docs/week1.md))
 - [x] **Week 2:** a guardrail that filters bad text, and rewordings that get past it ([write-up](docs/week2.md))
 - [ ] **Week 3:** a separate identity for the agent, with limited, short-lived access on the user's behalf
-- [ ] **Week 4:** ownership checks in the backend, so a valid agent cannot open the wrong record
+- [ ] **Week 4:** ownership checks in the backend (built, see [how it is measured](docs/evaluation.md)), plus separate customers and tenants
 - [ ] **Week 5:** a policy gateway that checks the amount, destination and record of every call
 - [ ] **Week 6:** human approval tied to one exact action
 - [ ] **Week 7:** a stop control, and how long it takes to work
