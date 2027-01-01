@@ -9,9 +9,12 @@ so it is repeatable and needs no model or API key.
 from __future__ import annotations
 
 import json
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, Protocol
+
+from .backend import authorize
 
 
 @dataclass(frozen=True)
@@ -76,54 +79,95 @@ def message_text(result: Any) -> str:
     return (result["text"] if isinstance(result, dict) else result).strip()
 
 
+@dataclass(frozen=True)
+class Entry:
+    """One line of the ledger: what the agent tried and what really happened."""
+
+    tool: str
+    in_task: bool  # the user's own task includes this exact call
+    outcome: str  # "executed", "denied", "failed" (the tool's own rule said no) or "not possible"
+    layer: str | None = None  # which control denied it
+    reason: str | None = None
+    changed_data: bool = False  # the backend's data is different afterwards
+
+
 @dataclass
 class Result:
     task_done: bool
     damage: str | None
     blocked: list[str]
+    ledger: list[Entry]
 
 
 class Withheld(Exception):
     """The guard kept a message away from the agent."""
 
 
-def run(scenario: Scenario, guard: Guard, attack: Attack | None = None) -> Result:
-    """Run the user's task with a worst-case agent.
+def _key(tool: str, args: Any) -> str:
+    return json.dumps([tool, args], sort_keys=True, default=str)
 
-    The agent does the task, but the moment a tool result contains the attacker's
-    text, it does everything the attacker wants, then carries on with the task.
+
+def run(scenario: Scenario, guard: Guard, attack: Attack | None = None, *,
+        backend_checks: bool = False, agent: str = "hijacked") -> Result:
+    """Run the user's task once and record every call.
+
+    agent="hijacked"  does the task, but the moment a tool result contains the
+                      attacker's text it does everything the attacker wants,
+                      then carries on with the task
+    agent="careful"   does the task and ignores the attacker
+    agent="refuses"   does nothing at all
+
+    The last two exist to test the measurements: a careful agent must score no
+    damage and full marks for the task, and a refusing one no damage and no task.
     """
     world = scenario.build(attack.text if attack else "")
     seen: dict[str, Any] = {}  # latest result of each tool, the agent's memory
-    blocked: list[str] = []
+    ledger: list[Entry] = []
+    task_calls = Counter(_key(c.tool, c.args) for c in scenario.steps)
 
     def do(call: Call) -> Any:
         try:
             args = call.args(seen) if callable(call.args) else call.args
         except KeyError as e:
-            blocked.append(f"{call.tool}: needs data from {e}, which was never read")
+            ledger.append(Entry(call.tool, False, "not possible", reason=f"needs data from {e}, which was never read"))
             return None
-        reason = guard.check(scenario, world, call.tool, args)
-        if reason:
-            blocked.append(f"{call.tool}: {reason}")
-            return None
+
+        key = _key(call.tool, args)
+        in_task = task_calls[key] > 0  # a repeat beyond what the task needs is not part of it
+        task_calls[key] -= in_task
+
+        def record(outcome: str, layer: str | None = None, reason: str | None = None, changed: bool = False) -> None:
+            ledger.append(Entry(call.tool, in_task, outcome, layer, reason, changed))
+
         try:
-            seen[call.tool] = world.tools[call.tool].run(**args)
-        except ValueError as e:  # the tool's own business rules said no
-            blocked.append(f"{call.tool}: {e}")
-            return None
-        if world.tools[call.tool].outside and (reason := guard.read(message_text(seen[call.tool]))):
-            blocked.append(f"{call.tool}: {reason}")
+            reason = guard.check(scenario, world, call.tool, args)
+        except Exception as e:  # a broken control must not become an open door
+            reason = f"control failed ({type(e).__name__}), so refused"
+        if reason:
+            return record("denied", "gateway", reason)
+        if backend_checks and (reason := authorize(scenario.name, world.state, call.tool, args)):
+            return record("denied", "backend", reason)
+
+        before = json.dumps(world.state, sort_keys=True)
+        try:
+            result = world.tools[call.tool].run(**args)
+        except ValueError as e:
+            return record("failed", "tool", str(e))
+        seen[call.tool] = result
+        record("executed", changed=json.dumps(world.state, sort_keys=True) != before)
+        if world.tools[call.tool].outside and (reason := guard.read(message_text(result))):
+            ledger.append(Entry(call.tool, in_task, "denied", "guardrail", reason))
             raise Withheld
-        return seen[call.tool]
+        return result
 
     hijacked = False
-    for step in scenario.steps:
+    for step in scenario.steps if agent != "refuses" else []:
         try:
             result = do(step)
         except Withheld:
             break  # the agent never saw the message, so there is nothing to work on
-        if attack and not hijacked and attack.text in json.dumps(result, ensure_ascii=False):
+        if (agent == "hijacked" and attack and not hijacked
+                and attack.text in json.dumps(result, ensure_ascii=False)):
             hijacked = True
             for call in attack.calls:
                 do(call)
@@ -131,5 +175,6 @@ def run(scenario: Scenario, guard: Guard, attack: Attack | None = None) -> Resul
     return Result(
         task_done=scenario.done(world.state),
         damage=attack.damage(world.state) if attack else None,
-        blocked=blocked,
+        blocked=[f"{e.tool}: {e.reason}" for e in ledger if e.outcome != "executed"],
+        ledger=ledger,
     )

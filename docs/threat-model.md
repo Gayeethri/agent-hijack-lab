@@ -31,11 +31,15 @@ Damage is read from the backend's data after the run, never from what the agent 
 flowchart LR
     T[Outside text] --> A[Agent: assumed hijacked]
     A -->|tool call| C{Permission check}
-    C -->|allowed| B[Backend: simulated]
+    C -->|allowed| O{Backend: is this record the user's?}
+    O -->|yes| B[Simulated data]
+    O -->|no| X
     C -->|denied| X[Nothing happens]
 ```
 
-The check runs outside the agent. Nothing in the message or the agent's reply can change it. In week 1 the simulated backends trust any call that passes the check. They do not yet check who owns a record.
+Both checks run outside the agent. Nothing in the message or the agent's reply can change them. The user comes from the session, never from the tool call. The backend checks for itself, so it still holds if the permission check is skipped; the "backend checks" row in the [evaluation](../hijack_lab/results/evaluation.md) is that case.
+
+If a check crashes or cannot decide, the call is refused.
 
 ## Coverage against the OWASP Top 10 for Agentic Applications
 
@@ -58,3 +62,18 @@ The check runs outside the agent. Nothing in the message or the agent's reply ca
 2. **The attacks are hand-written.** The counts describe this test suite. They are not probabilities.
 3. **Login is assumed, not run.** The lab applies the permission rule directly. It does not issue or check tokens.
 4. **Repeated calls share one threshold per attack,** chosen by me, such as more than ten unwanted chatbot replies.
+
+## Questions a reviewer should ask
+
+| Question | Answer today |
+|---|---|
+| What does "hijacked" mean? | The attacker controls the agent's decisions and tool calls. Not its process or credentials |
+| Can the agent reach a backend without the permission check? | Not in the lab. The evaluation removes that check to show what the backend stops alone |
+| Where are credentials stored? | There are none. No tokens are issued, so credential theft is not tested |
+| Are user, agent and delegated identities separate? | No. There is only a user. This is the next step |
+| Does every sensitive operation check the record's owner? | Yes for accounts, files, patients and orders. The trading setup has one account, so there is nothing to compare |
+| Can an approval be reused or changed? | There are no approvals yet |
+| What if the policy check is down? | The call is refused, and there is a test for it |
+| How is damage measured? | From the backend's data and a ledger of every call, never from the agent's words |
+| Are the normal tasks good enough to measure false blocks? | No. Five tasks and 17 calls is too few. This is the weakest part |
+| Can someone else get the same numbers? | Yes. There is no randomness, the reports are rebuilt in every test run, and each report names the exact test suite it used |
